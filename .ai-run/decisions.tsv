@@ -1,0 +1,2 @@
+date	decision	options	reason	verification
+2026-12-11	M6のREADMEを短縮し、掲載した実行例を回帰テストにする	既存の長いREADMEを維持／READMEを最小化し既存の購買サンプルに接続	M6の2条件を独立して検証でき、公開APIや依存を変えずに初回の実行を確認できる	新規Python 3.14仮想環境で購買例がconfirmedを出力し、README抽出テストと全体検査が成功
