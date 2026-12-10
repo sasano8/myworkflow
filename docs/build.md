@@ -28,4 +28,4 @@ Kestraは `deployable: false` の独自YAMLで、そのまま配備できませ�
 
 `wait`・`after`・次ワークフロー・状態グラフ・未知のrequired_featuresは、未対応として固定ID付きでビルド失敗にします。現在のrequired_featuresはpython_pipelineのみです。Kestra自体の能力の限界という判定ではありません。購買全体は失敗し、明示したw.attachだけの部分ビルドは成功します。
 
-Temporal用出力先に古いKestraマニフェストが残っていれば、混入を防ぐため失敗します。手書きコードは削除しません。配備可能な変換と実機検証は[残課題](poc-plan.md)、保存済み出力の更新は[pre-commit](generated-documents.md)を参照してください。
+Temporal用出力先に古いKestraマニフェストが残っていれば、混入を防ぐため失敗します。手書きコードは削除しません。配備可能な変換と実機検証は[残課題](goal.md)、保存済み出力の更新は[pre-commit](generated-documents.md)を参照してください。

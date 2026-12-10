@@ -11,6 +11,6 @@
 | 待機・引継ぎ | [Temporal結合](../tests/adapters/temporal/)。Worker再作成、Signal、Timer、子Workflow |
 | 表現の欠落 | [往復品質](requirements-quality.md)。出力一致と原文の構造化率を分離 |
 
-HTTP・ブラウザ・実S3・本番認証・分散排他を検証したものではありません。実行保証は[実行設計](execution-design.md)、受入方式の判断は[受入評価](acceptance-evaluation.md)、未検証事項は[残課題](poc-plan.md)を参照してください。初回評価の件数・削除済みサンプルの経緯はGit履歴に残し、現行テスト件数として掲載しません。
+HTTP・ブラウザ・実S3・本番認証・分散排他を検証したものではありません。実行保証は[実行設計](execution-design.md)、受入方式の判断は[受入評価](acceptance-evaluation.md)、未検証事項は[残課題](goal.md)を参照してください。初回評価の件数・削除済みサンプルの経緯はGit履歴に残し、現行テスト件数として掲載しません。
 
-GitHub Actionsの結果は未確認です。ローカル検証と、リモートCIの成功を区別します。[合格・見直しの基準](poc-plan.md#合格見直しの基準)に照らし、二重転記や検出できない不整合が残れば継続方針を見直します。
+GitHub Actionsの結果は未確認です。ローカル検証と、リモートCIの成功を区別します。[合格・見直しの基準](goal.md#合格見直しの基準)に照らし、二重転記や検出できない不整合が残れば継続方針を見直します。
