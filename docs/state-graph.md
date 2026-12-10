@@ -16,4 +16,4 @@ python -m examples.feature_demos.declarative_review --flowchart
 
 現在の状態は操作の前提、成功後の状態は成功時の約束で、実行中の状態履歴ではありません。未定義の失敗経路は推測しません。`condition` の説明文と実行する `guard` 関数を区別し、実行・保存には[TransitionRuntime](transition-execution.md)を明示的に接続します。
 
-状態宣言からTemporal/Kestraを自動構築する機能、JSONからの実行計画復元は未実装です。[残課題](poc-plan.md)。
+状態宣言からTemporal/Kestraを自動構築する機能、JSONからの実行計画復元は未実装です。[残課題](goal.md)。
