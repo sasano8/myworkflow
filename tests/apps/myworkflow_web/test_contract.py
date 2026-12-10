@@ -1,10 +1,15 @@
 """Validate requirement traceability and screen entry points before implementation."""
 
+from dataclasses import replace
+
 import pytest
 
 from myworkflow.contracts.errors import ContractError
 from examples.apps.myworkflow_web import requirements as r
-from examples.apps.myworkflow_web.documentation import requirement_references
+from examples.apps.myworkflow_web.documentation import (
+    render_requirement_catalog,
+    requirement_references,
+)
 
 from myworkflow import declaration
 from myworkflow.contracts.screens import validate_screens
@@ -55,3 +60,28 @@ def test_auto_and_manual_build_share_pipeline_but_keep_distinct_triggers():
     assert manual.actor_role_id == "web.role.user"
     assert automatic.after == declaration(RequirementsDevelopment.revise).id
     assert automatic.actor_role_id == "web.role.system"
+
+
+@pytest.mark.parametrize("priority", ["Must", "Should", "Could", "Won't"])
+def test_requirements_are_grouped_by_priority(monkeypatch, priority):
+    target = r.ProjectListing
+    monkeypatch.setattr(
+        target, "__myworkflow__", replace(declaration(target), priority=priority)
+    )
+
+    document = render_requirement_catalog(CATALOG, SCREENS)
+    groups = dict(section.split("\n", 1) for section in document.split("\n## ")[1:])
+
+    assert "| WEB-001 |" in groups[priority]
+    assert "| WEB-001 |" not in groups["未設定"]
+    assert "| WEB-002 |" in groups["未設定"]
+
+
+def test_invalid_requirement_priority_is_rejected_during_generation(monkeypatch):
+    target = r.ProjectListing
+    monkeypatch.setattr(
+        target, "__myworkflow__", replace(declaration(target), priority="Urgent")
+    )
+
+    with pytest.raises(ContractError, match="WEB-001: invalid requirement priority 'Urgent'"):
+        render_requirement_catalog(CATALOG, SCREENS)

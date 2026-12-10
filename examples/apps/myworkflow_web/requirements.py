@@ -5,18 +5,27 @@ from typing import Literal
 from myworkflow import annotate, declaration
 
 
+type RequirementPriority = Literal["Must", "Should", "Could", "Won't"]
+
+
 @dataclass(frozen=True)
 class Requirement:
     id: str
     name: str
     summary: str
     scope: Literal["core", "support"] = "core"
+    priority: RequirementPriority | None = None
 
 
 def requirement(
-    *, id: str, name: str, summary: str, scope: Literal["core", "support"] = "core"
+    *,
+    id: str,
+    name: str,
+    summary: str,
+    scope: Literal["core", "support"] = "core",
+    priority: RequirementPriority | None = None,
 ):
-    return annotate(Requirement(id, name, summary, scope))
+    return annotate(Requirement(id, name, summary, scope, priority))
 
 
 @requirement(
@@ -181,6 +190,7 @@ class GuideTemplateManagement:
     name="コードを業務契約の正本にする",
     summary="業務契約はコードを正本とし、DBでは設定・会話・実行履歴を管理する。業務契約を二重管理しない",
     scope="core",
+    priority="Must",
 )
 class CodeAsSource:
     pass
