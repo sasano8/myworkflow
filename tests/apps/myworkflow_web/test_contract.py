@@ -1,7 +1,5 @@
 """Validate requirement traceability and screen entry points before implementation."""
 
-from dataclasses import replace
-
 import pytest
 
 from myworkflow.contracts.errors import ContractError
@@ -62,26 +60,15 @@ def test_auto_and_manual_build_share_pipeline_but_keep_distinct_triggers():
     assert automatic.actor_role_id == "web.role.system"
 
 
-@pytest.mark.parametrize("priority", ["Must", "Should", "Could", "Won't"])
-def test_requirements_are_grouped_by_priority(monkeypatch, priority):
-    target = r.ProjectListing
-    monkeypatch.setattr(
-        target, "__myworkflow__", replace(declaration(target), priority=priority)
-    )
-
+def test_requirement_catalog_lists_declared_and_unassigned_priorities():
     document = render_requirement_catalog(CATALOG, SCREENS)
     groups = dict(section.split("\n", 1) for section in document.split("\n## ")[1:])
 
-    assert "| WEB-001 |" in groups[priority]
-    assert "| WEB-001 |" not in groups["未設定"]
+    assert "| WEB-017 |" in groups["Must"]
+    assert "| WEB-017 |" not in groups["未設定"]
     assert "| WEB-002 |" in groups["未設定"]
 
 
-def test_invalid_requirement_priority_is_rejected_during_generation(monkeypatch):
-    target = r.ProjectListing
-    monkeypatch.setattr(
-        target, "__myworkflow__", replace(declaration(target), priority="Urgent")
-    )
-
-    with pytest.raises(ContractError, match="WEB-001: invalid requirement priority 'Urgent'"):
-        render_requirement_catalog(CATALOG, SCREENS)
+def test_invalid_scope_is_rejected_at_declaration():
+    with pytest.raises(ContractError, match="WEB-new: invalid requirement scope 'unknown'"):
+        r.WebRequirement("WEB-new", "追加要件", "説明", scope="unknown")

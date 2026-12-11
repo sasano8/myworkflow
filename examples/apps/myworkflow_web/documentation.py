@@ -1,22 +1,22 @@
 """Generate the requirement inventory and reject missing annotation references."""
 
-from typing import get_args
-
-from myworkflow import declaration
+from myworkflow import declaration, group_requirements_by_priority
 from myworkflow.contracts.errors import ContractError
 from myworkflow._internal.markdown import escape
 from . import requirements as r
 
 
-PRIORITIES = get_args(r.RequirementPriority.__value__)
-SCOPE_LABELS = {"core": "中心：プロジェクト詳細での開発", "support": "周辺機能"}
+SCOPE_LABELS = {
+    r.Scope.CORE: "中心：プロジェクト詳細での開発",
+    r.Scope.SUPPORT: "周辺機能",
+}
 
 
 def requirement_references(catalog, screens):
     annotated = {
         target
         for target in vars(r).values()
-        if isinstance(declaration(target), r.Requirement)
+        if isinstance(declaration(target), r.WebRequirement)
     }
     if (
         len(set(r.REQUIREMENTS)) != len(r.REQUIREMENTS)
@@ -27,16 +27,6 @@ def requirement_references(catalog, screens):
     ids = {spec.id for spec in specs}
     if not specs or len(ids) != len(specs):
         raise ContractError("Requirement IDs must be unique and nonempty")
-    for spec in specs:
-        if (
-            not spec.id
-            or not spec.name.strip()
-            or not spec.summary.strip()
-            or spec.scope not in SCOPE_LABELS
-        ):
-            raise ContractError(f"{spec.id}: invalid requirement annotation")
-        if spec.priority is not None and spec.priority not in PRIORITIES:
-            raise ContractError(f"{spec.id}: invalid requirement priority {spec.priority!r}")
     references = {}
     for screen in screens:
         for feature in screen.features:
@@ -62,10 +52,7 @@ def render_requirement_catalog(catalog, screens):
         "",
     ]
     specs = tuple(declaration(target) for target in r.REQUIREMENTS)
-    for priority in (*PRIORITIES, None):
-        group = [spec for spec in specs if spec.priority == priority]
-        if not group:
-            continue
+    for priority, group in group_requirements_by_priority(specs).items():
         lines.extend(
             [
                 "## " + (priority or "未設定"),
