@@ -4,7 +4,10 @@ import pytest
 
 from myworkflow.contracts.errors import ContractError
 from examples.apps.myworkflow_web import requirements as r
-from examples.apps.myworkflow_web.documentation import requirement_references
+from examples.apps.myworkflow_web.documentation import (
+    render_requirement_catalog,
+    requirement_references,
+)
 
 from myworkflow import declaration
 from myworkflow.contracts.screens import validate_screens
@@ -55,3 +58,17 @@ def test_auto_and_manual_build_share_pipeline_but_keep_distinct_triggers():
     assert manual.actor_role_id == "web.role.user"
     assert automatic.after == declaration(RequirementsDevelopment.revise).id
     assert automatic.actor_role_id == "web.role.system"
+
+
+def test_requirement_catalog_lists_declared_and_unassigned_priorities():
+    document = render_requirement_catalog(CATALOG, SCREENS)
+    groups = dict(section.split("\n", 1) for section in document.split("\n## ")[1:])
+
+    assert "| WEB-017 |" in groups["Must"]
+    assert "| WEB-017 |" not in groups["未設定"]
+    assert "| WEB-002 |" in groups["未設定"]
+
+
+def test_invalid_scope_is_rejected_at_declaration():
+    with pytest.raises(ContractError, match="WEB-new: invalid requirement scope 'unknown'"):
+        r.WebRequirement("WEB-new", "追加要件", "説明", scope="unknown")

@@ -35,6 +35,11 @@ from myworkflow.contracts.models import (
     Workflow,
 )
 from myworkflow.contracts.value_objects import ValueModel, ValueObject
+from myworkflow.contracts.requirements import (
+    Requirement,
+    RequirementPriority,
+    group_requirements_by_priority,
+)
 from myworkflow.contracts.results import Message, MessageLevel, PipelineResult
 from myworkflow.contracts.errors import BusinessError, PipelineError
 
@@ -53,6 +58,9 @@ __all__ = [
     "workflow",
     "HandlerContract",
     "Annotated",
+    "Requirement",
+    "RequirementPriority",
+    "group_requirements_by_priority",
     "annotate",
     "declaration",
     "ValueModel",

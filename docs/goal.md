@@ -35,7 +35,7 @@
 
 ### M1 要件の優先度とタグ
 
-- [ ] 要件の宣言に優先度（Must / Should / Could / Won't）を付けられ、生成文書で優先度ごとに一覧できる。
+- [ ] 要件の宣言に優先度（Must / Should / Could / Won't）を付けられ、生成文書で優先度ごとに一覧できる。サンプルアプリ内だけでなく、ライブラリ（`myworkflow`）の公開機能として提供し、未定義の値は宣言の時点で拒否する。
 - [ ] コード中の `TODO` / `FIXME` などのタグの書式ルールを定める（種別、担当や要件IDへの参照など）。
 - [ ] ルールに沿ったタグを収集して要件文書・カタログへ出力し、要件IDとの対応を表示できる。
 - [ ] 未定義の優先度や書式違反のタグは、検査が失敗するテストがある。
@@ -86,8 +86,8 @@
 
 - [ ] 既存の注釈の外側に利用者定義のデコレータを重ねても、宣言・カタログ・生成文書が壊れない。引数キャプチャの例がサンプルとテストにある。
 - [ ] 公開APIが一箇所から import でき、サンプルが内部モジュールに依存しない。
-- [ ] README は概念・インストール・最短の実行例だけにする。
-- [ ] README のコード例を抽出して実行するテストがあり、新しい環境で通る。
+- [x] README は概念・インストール・最短の実行例だけにする。
+- [x] README のコード例を抽出して実行するテストがあり、新しい環境で通る。
 
 ## 合格・見直しの基準
 
@@ -105,6 +105,20 @@
 ## 残課題
 
 マイルストーン以外の細かい未完了事項。
+
+### レビュー指摘（2026-12-12）
+
+- [ ] [必須] M1の「生成文書で優先度ごとに一覧できる」がサンプル内でしか成り立っていない。ライブラリが提供するのは `Requirement`・`RequirementPriority`・`group_requirements_by_priority` だけで、優先度別の一覧を文書へ出力する処理はサンプルの `render_requirement_catalog` にしかない。`myworkflow` 配下に `Requirement` を描画する処理はなく、ライブラリの文書生成（`document_program`）も優先度を出力しない。他のアプリは描画を自前で書く必要があるため、M1の1項目目のチェックを外した。（`examples/apps/myworkflow_web/documentation.py:55`、`myworkflow/contracts/requirements.py`）
+- [ ] [推奨] 区分ラベルの網羅検査（旧 `spec.scope not in SCOPE_LABELS`）が削除された。`Scope` にラベルの無い値を足すと、生成時に `ContractError` ではなく `KeyError: <Scope.SUPPORT: 'support'>` で落ちる（ラベルを1件消して実行して確認）。これを検出するテストも無い。ラベルを列挙型側に持たせるか、宣言時に検査する。（`examples/apps/myworkflow_web/documentation.py:9`、`:69`）
+- [ ] [推奨] サンプルの `requirements.py` が新たに内部モジュール `myworkflow.contracts.errors` から `ContractError` を import している。`ContractError` は `myworkflow` から公開されていないため、ライブラリの拡張型（`Requirement` の派生）を書くサンプルが内部に依存する。M6の「サンプルが内部モジュールに依存しない」に反する方向。（`examples/apps/myworkflow_web/requirements.py:7`）
+
+### レビュー指摘（2026-12-11）
+
+- [x] 優先度を `StrEnum` にし、要件の宣言時に検査する。テストは内部の `__myworkflow__` に依存せず、公開の宣言APIで拒否を確かめる。 （対応: `db5af32`）
+- [x] Webアプリ例の区分（core/support）の値が `Literal` と `SCOPE_LABELS` に重複しているのを一か所にまとめる。 （対応: `db5af32`）
+- [ ] README から消えた開発環境の手順を docs の1ファイルへ移し、`README.md#開発環境の構築` への3つのリンク（temporal.md、acceptance-evaluation.md、generated-documents.md）を付け替える。
+- [ ] README の旧「コンセプト」にあった用語表を README か architecture.md に残す（product-comparison.md が参照している）。
+- [ ] README テストで、インストール手順を含むすべての sh ブロックを検査する。
 
 ### AIによる要件変更
 
