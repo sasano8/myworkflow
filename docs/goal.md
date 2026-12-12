@@ -106,6 +106,10 @@
 
 マイルストーン以外の細かい未完了事項。
 
+### レビュー指摘（2026-12-13）
+
+- [ ] [推奨] 公開APIになった `render_requirements` が固定IDの一意性を検査しない。同じ要求IDの `Requirement` を2件渡すと同じ行が2回出力され、エラーにならない（`render_requirements([r, r])` で確認）。一意性の検査はサンプルの `requirement_references` にしかなく、他のアプリは自前で書く必要がある。また `columns` に固定列と同じ名前（例：`要求ID`）を渡すと見出しが重複した表が黙って出る。宣言の集合を受け取る段階で重複IDと列名の衝突を `ContractError` で拒否する。（`myworkflow/generation/requirements.py:15-30`、`examples/apps/myworkflow_web/documentation.py:19-22`）
+
 ### レビュー指摘（2026-12-12）
 
 - [x] [必須] M1の「生成文書で優先度ごとに一覧できる」がサンプル内でしか成り立っていない。ライブラリが提供するのは `Requirement`・`RequirementPriority`・`group_requirements_by_priority` だけで、優先度別の一覧を文書へ出力する処理はサンプルの `render_requirement_catalog` にしかない。`myworkflow` 配下に `Requirement` を描画する処理はなく、ライブラリの文書生成（`document_program`）も優先度を出力しない。他のアプリは描画を自前で書く必要があるため、M1の1項目目のチェックを外した。（`examples/apps/myworkflow_web/documentation.py:55`、`myworkflow/contracts/requirements.py`） （対応: `c4c334a`）
