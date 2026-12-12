@@ -3,13 +3,20 @@
 from dataclasses import dataclass
 from enum import StrEnum
 
-from myworkflow import Requirement, RequirementPriority, annotate, declaration
-from myworkflow.contracts.errors import ContractError
+from myworkflow import ContractError, Requirement, RequirementPriority, annotate, declaration
 
 
 class Scope(StrEnum):
-    CORE = "core"
-    SUPPORT = "support"
+    CORE = "core", "中心：プロジェクト詳細での開発"
+    SUPPORT = "support", "周辺機能"
+
+    label: str
+
+    def __new__(cls, value: str, label: str):
+        member = str.__new__(cls, value)
+        member._value_ = value
+        member.label = label
+        return member
 
 
 @dataclass(frozen=True)

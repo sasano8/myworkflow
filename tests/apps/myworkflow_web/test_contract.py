@@ -72,3 +72,7 @@ def test_requirement_catalog_lists_declared_and_unassigned_priorities():
 def test_invalid_scope_is_rejected_at_declaration():
     with pytest.raises(ContractError, match="WEB-new: invalid requirement scope 'unknown'"):
         r.WebRequirement("WEB-new", "追加要件", "説明", scope="unknown")
+
+
+def test_every_scope_supplies_a_display_label():
+    assert all(scope.label for scope in r.Scope)
