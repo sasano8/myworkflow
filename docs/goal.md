@@ -106,6 +106,11 @@
 
 マイルストーン以外の細かい未完了事項。
 
+### レビュー指摘（2026-12-14）
+
+- [ ] [推奨] `render_requirements` の重複検査で、列見出しは `strip()` して比べるのに要求IDはそのまま比べるため、前後に空白がある同じIDがすり抜ける。`Requirement('R-1',…)`・`Requirement(' R-1',…)`・`Requirement('R-1\t',…)` を渡すとエラーにならず、Markdown上は同じ `R-1` の行が3行出る（実行して確認）。根本は `Requirement.__post_init__` が `id.strip()` の空判定だけで前後の空白を受け入れること。宣言の境界で前後空白のあるIDを拒否するか正規化し、レンダラーの比較と揃える。（`myworkflow/contracts/requirements.py:25-26`、`myworkflow/generation/requirements.py:26-31`）
+- [ ] [任意] 公開レンダラーが重複IDを拒否するようになったが、サンプルの `requirement_references` に同じ一意性検査が残っており二重になっている。参照の突き合わせに必要な部分だけ残すか判断する。（`examples/apps/myworkflow_web/documentation.py:19-22`）
+
 ### レビュー指摘（2026-12-13）
 
 - [x] [推奨] 公開APIになった `render_requirements` が固定IDの一意性を検査しない。同じ要求IDの `Requirement` を2件渡すと同じ行が2回出力され、エラーにならない（`render_requirements([r, r])` で確認）。一意性の検査はサンプルの `requirement_references` にしかなく、他のアプリは自前で書く必要がある。また `columns` に固定列と同じ名前（例：`要求ID`）を渡すと見出しが重複した表が黙って出る。宣言の集合を受け取る段階で重複IDと列名の衝突を `ContractError` で拒否する。（`myworkflow/generation/requirements.py:15-30`、`examples/apps/myworkflow_web/documentation.py:19-22`） （対応: `1f1868b`）
