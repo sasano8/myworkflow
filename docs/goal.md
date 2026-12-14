@@ -108,8 +108,8 @@
 
 ### レビュー指摘（2026-12-14）
 
-- [ ] [推奨] `render_requirements` の重複検査で、列見出しは `strip()` して比べるのに要求IDはそのまま比べるため、前後に空白がある同じIDがすり抜ける。`Requirement('R-1',…)`・`Requirement(' R-1',…)`・`Requirement('R-1\t',…)` を渡すとエラーにならず、Markdown上は同じ `R-1` の行が3行出る（実行して確認）。根本は `Requirement.__post_init__` が `id.strip()` の空判定だけで前後の空白を受け入れること。宣言の境界で前後空白のあるIDを拒否するか正規化し、レンダラーの比較と揃える。（`myworkflow/contracts/requirements.py:25-26`、`myworkflow/generation/requirements.py:26-31`）
-- [ ] [任意] 公開レンダラーが重複IDを拒否するようになったが、サンプルの `requirement_references` に同じ一意性検査が残っており二重になっている。参照の突き合わせに必要な部分だけ残すか判断する。（`examples/apps/myworkflow_web/documentation.py:19-22`）
+- [x] [推奨] `render_requirements` の重複検査で、列見出しは `strip()` して比べるのに要求IDはそのまま比べるため、前後に空白がある同じIDがすり抜ける。`Requirement('R-1',…)`・`Requirement(' R-1',…)`・`Requirement('R-1\t',…)` を渡すとエラーにならず、Markdown上は同じ `R-1` の行が3行出る（実行して確認）。根本は `Requirement.__post_init__` が `id.strip()` の空判定だけで前後の空白を受け入れること。宣言の境界で前後空白のあるIDを拒否するか正規化し、レンダラーの比較と揃える。（`myworkflow/contracts/requirements.py:25-26`、`myworkflow/generation/requirements.py:26-31`） （対応: `3f27187`）
+- [x] [任意] 公開レンダラーが重複IDを拒否するようになったが、サンプルの `requirement_references` に同じ一意性検査が残っており二重になっている。参照の突き合わせに必要な部分だけ残すか判断する。（`examples/apps/myworkflow_web/documentation.py:19-22`） （現状維持。根拠は [.ai-run/decisions.tsv](../.ai-run/decisions.tsv)）
 
 ### レビュー指摘（2026-12-13）
 
@@ -125,8 +125,8 @@
 
 - [x] 優先度を `StrEnum` にし、要件の宣言時に検査する。テストは内部の `__myworkflow__` に依存せず、公開の宣言APIで拒否を確かめる。 （対応: `db5af32`）
 - [x] Webアプリ例の区分（core/support）の値が `Literal` と `SCOPE_LABELS` に重複しているのを一か所にまとめる。 （対応: `db5af32`）
-- [ ] README から消えた開発環境の手順を docs の1ファイルへ移し、`README.md#開発環境の構築` への3つのリンク（temporal.md、acceptance-evaluation.md、generated-documents.md）を付け替える。
-- [ ] README の旧「コンセプト」にあった用語表を README か architecture.md に残す（product-comparison.md が参照している）。
+- [x] README から消えた開発環境の手順を docs の1ファイルへ移し、`README.md#開発環境の構築` への3つのリンク（temporal.md、acceptance-evaluation.md、generated-documents.md）を付け替える。 （対応: `3f27187`）
+- [x] README の旧「コンセプト」にあった用語表を README か architecture.md に残す（product-comparison.md が参照している）。 （対応: `3f27187`）
 - [ ] README テストで、インストール手順を含むすべての sh ブロックを検査する。
 
 ### AIによる要件変更
