@@ -44,3 +44,9 @@ def test_undefined_priority_is_rejected_at_declaration():
 def test_invalid_requirement_text_is_rejected_at_declaration(name, summary, field):
     with pytest.raises(ContractError, match=f"R-1: requirement {field} must be nonempty"):
         Requirement("R-1", name, summary)
+
+
+@pytest.mark.parametrize("identity", [" R-1", "R-1\t", "\u3000R-1\n"])
+def test_requirement_id_rejects_surrounding_whitespace(identity):
+    with pytest.raises(ContractError, match="Requirement ID has leading or trailing whitespace"):
+        Requirement(identity, "First", "Required")

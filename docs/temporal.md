@@ -1,6 +1,6 @@
 # Temporalの任意実行
 
-[開発環境](../README.md#開発環境の構築)にSDKとCLIを追加します。Temporal Cloudや常駐サーバーは不要で、テストがサーバー・Workerを起動・停止します。
+[開発環境](development-setup.md)にSDKとCLIを追加します。Temporal Cloudや常駐サーバーは不要で、テストがサーバー・Workerを起動・停止します。
 
 ```sh
 python -m pip install -e '.[test,temporal]'

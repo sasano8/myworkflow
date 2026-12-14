@@ -24,6 +24,10 @@ class Requirement:
     def __post_init__(self):
         if not isinstance(self.id, str) or not self.id.strip():
             raise ContractError("Requirement IDs must be nonempty")
+        if self.id != self.id.strip():
+            raise ContractError(
+                f"Requirement ID has leading or trailing whitespace: {self.id!r}"
+            )
         for field, value in (("name", self.name), ("summary", self.summary)):
             if not isinstance(value, str) or not value.strip():
                 raise ContractError(f"{self.id}: requirement {field} must be nonempty")

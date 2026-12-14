@@ -20,4 +20,4 @@ python -m pip install .
 python -m examples.apps.purchase
 ```
 
-[サンプルと生成ドキュメント](examples/README.md)
+[サンプルと生成ドキュメント](examples/README.md) · [開発環境の構築](docs/development-setup.md)

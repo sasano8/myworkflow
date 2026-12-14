@@ -2,7 +2,7 @@
 
 ## 有効化
 
-[環境構築](../README.md#開発環境の構築)の `sh scripts/install-hooks.sh` をcloneごとに実行します。既存のhooksPath・実行可能hookは上書きせず停止します。その場合は既存hookから `python -m scripts.generate_docs --hook` を呼び出してください。
+[環境構築](development-setup.md)の `sh scripts/install-hooks.sh` をcloneごとに実行します。既存のhooksPath・実行可能hookは上書きせず停止します。その場合は既存hookから `python -m scripts.generate_docs --hook` を呼び出してください。
 
 Pythonは `.venv/bin/python`、なければ `python3` を使用します。別環境は `MYWORKFLOW_PYTHON` で指定できます。生成にはacceptance依存が必要で、Temporalは不要です。
 
