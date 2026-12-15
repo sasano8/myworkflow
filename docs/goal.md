@@ -106,6 +106,10 @@
 
 マイルストーン以外の細かい未完了事項。
 
+### レビュー指摘（2026-12-16）
+
+- [ ] [任意] README テストが言語指定 `sh` のコードブロックだけを抽出し、それ以外の言語のブロックを黙って無視する。README 末尾に ```` ```bash ```` で `false` だけのブロックを足しても `tests/generation/test_readme.py` は通る（一時 worktree で実行して確認）。今の README は `sh` だけなので壊れてはいないが、`bash`・`console`・`python` などで手順や例を足すと検査から漏れる。未対応の言語のコードブロックがあれば失敗させるか、対象言語を明示して検査する。（`tests/generation/test_readme.py:16`）
+
 ### レビュー指摘（2026-12-14）
 
 - [x] [推奨] `render_requirements` の重複検査で、列見出しは `strip()` して比べるのに要求IDはそのまま比べるため、前後に空白がある同じIDがすり抜ける。`Requirement('R-1',…)`・`Requirement(' R-1',…)`・`Requirement('R-1\t',…)` を渡すとエラーにならず、Markdown上は同じ `R-1` の行が3行出る（実行して確認）。根本は `Requirement.__post_init__` が `id.strip()` の空判定だけで前後の空白を受け入れること。宣言の境界で前後空白のあるIDを拒否するか正規化し、レンダラーの比較と揃える。（`myworkflow/contracts/requirements.py:25-26`、`myworkflow/generation/requirements.py:26-31`） （対応: `3f27187`）
