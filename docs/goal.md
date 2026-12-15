@@ -127,7 +127,7 @@
 - [x] Webアプリ例の区分（core/support）の値が `Literal` と `SCOPE_LABELS` に重複しているのを一か所にまとめる。 （対応: `db5af32`）
 - [x] README から消えた開発環境の手順を docs の1ファイルへ移し、`README.md#開発環境の構築` への3つのリンク（temporal.md、acceptance-evaluation.md、generated-documents.md）を付け替える。 （対応: `3f27187`）
 - [x] README の旧「コンセプト」にあった用語表を README か architecture.md に残す（product-comparison.md が参照している）。 （対応: `3f27187`）
-- [ ] README テストで、インストール手順を含むすべての sh ブロックを検査する。
+- [x] README テストで、インストール手順を含むすべての sh ブロックを検査する。 （対応: `d4d7076`）
 
 ### AIによる要件変更
 
