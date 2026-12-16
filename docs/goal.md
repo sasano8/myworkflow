@@ -108,7 +108,7 @@
 
 ### レビュー指摘（2026-12-16）
 
-- [ ] [任意] README テストが言語指定 `sh` のコードブロックだけを抽出し、それ以外の言語のブロックを黙って無視する。README 末尾に ```` ```bash ```` で `false` だけのブロックを足しても `tests/generation/test_readme.py` は通る（一時 worktree で実行して確認）。今の README は `sh` だけなので壊れてはいないが、`bash`・`console`・`python` などで手順や例を足すと検査から漏れる。未対応の言語のコードブロックがあれば失敗させるか、対象言語を明示して検査する。（`tests/generation/test_readme.py:16`）
+- [x] [任意] README テストが言語指定 `sh` のコードブロックだけを抽出し、それ以外の言語のブロックを黙って無視する。README 末尾に ```` ```bash ```` で `false` だけのブロックを足しても `tests/generation/test_readme.py` は通る（一時 worktree で実行して確認）。今の README は `sh` だけなので壊れてはいないが、`bash`・`console`・`python` などで手順や例を足すと検査から漏れる。未対応の言語のコードブロックがあれば失敗させるか、対象言語を明示して検査する。（`tests/generation/test_readme.py:16`） （対応: `15c3f12`）
 
 ### レビュー指摘（2026-12-14）
 
