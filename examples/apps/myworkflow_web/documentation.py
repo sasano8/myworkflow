@@ -1,6 +1,10 @@
 """Generate the requirement inventory and reject missing annotation references."""
 
+from pathlib import Path
+
 from myworkflow import ContractError, declaration, render_requirements
+
+from myworkflow.generation.requirement_tags import render_requirement_tags
 
 from . import requirements as r
 
@@ -53,6 +57,13 @@ def render_requirement_catalog(catalog, screens):
             },
         )
     )
+    source_root = Path(__file__).parent
+    tags = render_requirement_tags(
+        {path.name: path.read_bytes() for path in source_root.glob("*.py")},
+        references.keys(),
+    )
+    if tags:
+        lines.extend((tags, ""))
     lines.extend(
         [
             "[業務要件](requirements.md)・[画面一覧](screens.md)・[ワークフロー一覧](workflows.md)",

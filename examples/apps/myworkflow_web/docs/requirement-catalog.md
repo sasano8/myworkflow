@@ -34,4 +34,10 @@ requirements.pyのアノテーションから生成する。コードを正本�
 | WEB-019 | 自動プレビューと確定を分離する | 要件反映後に自動プレビューを作成する。ビルド成功だけを理由に保存・マージを確定しない | 中心：プロジェクト詳細での開発 | web.s.build_preview |
 | WEB-020 | 会話から表示版まで追跡する | 会話からコード差分・検証結果・表示版を相互にたどれる | 中心：プロジェクト詳細での開発 | web.s.apply_requirements、web.s.build_preview、web.s.show_documents |
 
+## コード上の課題タグ
+
+| 種別 | 要求ID | 内容 | 位置 |
+| --- | --- | --- | --- |
+| TODO | WEB-009 | 対話で得た要件をコードへの変更案に変換する。 | steps.py:108 |
+
 [業務要件](requirements.md)・[画面一覧](screens.md)・[ワークフロー一覧](workflows.md)
