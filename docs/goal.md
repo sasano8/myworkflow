@@ -106,6 +106,12 @@
 
 マイルストーン以外の細かい未完了事項。
 
+### レビュー指摘（2026-12-18）
+
+- [ ] [推奨] `TODO` / `FIXME` タグの書式検査は Web アプリ直下の `*.py` にしか掛からない。ライブラリ本体（`myworkflow/cli.py`）、`examples/apps/purchase`、`examples/apps/tickets` の Python ファイル末尾に `# TODO: no id` と `# FIXME[NOPE]: x` を足しても、`python -m pytest -q`（440 passed）も `python -m scripts.generate_docs --check` も通る（一時 worktree で実行して確認）。Web アプリのサブディレクトリも `glob("*.py")` のため対象外になる。収集対象の列挙はサンプル側にあり、ライブラリにはソースのマッピングを受け取る関数しかない。書式の規則もサンプルの README にしか書かれていない。今ある要件カタログは Web アプリだけなので壊れてはいないが、「コード中のタグの書式ルール」として扱うなら、対象ディレクトリを受け取って再帰的に収集する入口をライブラリ側に置くか、要件カタログを持たないコードのタグも拒否する検査を足す。（`examples/apps/myworkflow_web/documentation.py:60-64`、`examples/apps/myworkflow_web/README.md:19`）
+- [ ] [推奨] サンプルが `myworkflow.generation.requirement_tags` を直接 import している。同じファイルで `render_requirements` は公開 API の `myworkflow` から import しており、タグの収集だけが `__all__` に無い。`docs/review.md` の観点7（サンプルが内部モジュールに依存していないか）に当たる。公開 API へ出すか、サンプルから使わない形にする。（`examples/apps/myworkflow_web/documentation.py:7`、`myworkflow/__init__.py:47`）
+- [ ] [任意] 小文字の `# todo[WEB-009]: x` や `# XXX[WEB-009]: x` はエラーにならず、収集もされない（`render_requirement_tags({"a.py": b"# todo[R-1]: x"}, {"R-1"})` は空文字を返す）。綴りの揺れで課題がカタログから黙って消える。大文字小文字を区別せず開始を検出して書式違反にするか、規則に「大文字のみ」と明記する。（`myworkflow/generation/requirement_tags.py:11`）
+
 ### レビュー指摘（2026-12-17）
 
 - [x] [任意] README テストのコードフェンス検査が、行頭0〜3字下げのトップレベルのフェンスしか見ないため、リスト項目内（4字下げ）や引用内（`> `）のフェンスは言語が `bash` でも `sh` でも黙って無視される。README 末尾に `1. 追加手順` と4字下げの ```` ```bash ```` / `false` ブロックを足しても `tests/generation/test_readme.py` は 6 passed のまま（一時 worktree で実行して確認）。CommonMark（markdown-it-py）ではどちらもコードブロックとして描画される。今の README にはリストも引用も無いため壊れてはいないが、番号付きの手順として足すと検証から漏れる。Markdown パーサーでフェンスを抽出するか、トップレベル以外のフェンスも拒否する。（`tests/generation/test_readme.py:20-30`） （現状維持。判断は [.ai-run/decisions.tsv](../.ai-run/decisions.tsv)）
