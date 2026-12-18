@@ -108,9 +108,9 @@
 
 ### レビュー指摘（2026-12-18）
 
-- [ ] [推奨] `TODO` / `FIXME` タグの書式検査は Web アプリ直下の `*.py` にしか掛からない。ライブラリ本体（`myworkflow/cli.py`）、`examples/apps/purchase`、`examples/apps/tickets` の Python ファイル末尾に `# TODO: no id` と `# FIXME[NOPE]: x` を足しても、`python -m pytest -q`（440 passed）も `python -m scripts.generate_docs --check` も通る（一時 worktree で実行して確認）。Web アプリのサブディレクトリも `glob("*.py")` のため対象外になる。収集対象の列挙はサンプル側にあり、ライブラリにはソースのマッピングを受け取る関数しかない。書式の規則もサンプルの README にしか書かれていない。今ある要件カタログは Web アプリだけなので壊れてはいないが、「コード中のタグの書式ルール」として扱うなら、対象ディレクトリを受け取って再帰的に収集する入口をライブラリ側に置くか、要件カタログを持たないコードのタグも拒否する検査を足す。（`examples/apps/myworkflow_web/documentation.py:60-64`、`examples/apps/myworkflow_web/README.md:19`）
-- [ ] [推奨] サンプルが `myworkflow.generation.requirement_tags` を直接 import している。同じファイルで `render_requirements` は公開 API の `myworkflow` から import しており、タグの収集だけが `__all__` に無い。`docs/review.md` の観点7（サンプルが内部モジュールに依存していないか）に当たる。公開 API へ出すか、サンプルから使わない形にする。（`examples/apps/myworkflow_web/documentation.py:7`、`myworkflow/__init__.py:47`）
-- [ ] [任意] 小文字の `# todo[WEB-009]: x` や `# XXX[WEB-009]: x` はエラーにならず、収集もされない（`render_requirement_tags({"a.py": b"# todo[R-1]: x"}, {"R-1"})` は空文字を返す）。綴りの揺れで課題がカタログから黙って消える。大文字小文字を区別せず開始を検出して書式違反にするか、規則に「大文字のみ」と明記する。（`myworkflow/generation/requirement_tags.py:11`）
+- [x] [推奨] `TODO` / `FIXME` タグの書式検査は Web アプリ直下の `*.py` にしか掛からない。ライブラリ本体（`myworkflow/cli.py`）、`examples/apps/purchase`、`examples/apps/tickets` の Python ファイル末尾に `# TODO: no id` と `# FIXME[NOPE]: x` を足しても、`python -m pytest -q`（440 passed）も `python -m scripts.generate_docs --check` も通る（一時 worktree で実行して確認）。Web アプリのサブディレクトリも `glob("*.py")` のため対象外になる。収集対象の列挙はサンプル側にあり、ライブラリにはソースのマッピングを受け取る関数しかない。書式の規則もサンプルの README にしか書かれていない。今ある要件カタログは Web アプリだけなので壊れてはいないが、「コード中のタグの書式ルール」として扱うなら、対象ディレクトリを受け取って再帰的に収集する入口をライブラリ側に置くか、要件カタログを持たないコードのタグも拒否する検査を足す。（`examples/apps/myworkflow_web/documentation.py:60-64`、`examples/apps/myworkflow_web/README.md:19`） （対応: `9d74eaf`）
+- [x] [推奨] サンプルが `myworkflow.generation.requirement_tags` を直接 import している。同じファイルで `render_requirements` は公開 API の `myworkflow` から import しており、タグの収集だけが `__all__` に無い。`docs/review.md` の観点7（サンプルが内部モジュールに依存していないか）に当たる。公開 API へ出すか、サンプルから使わない形にする。（`examples/apps/myworkflow_web/documentation.py:7`、`myworkflow/__init__.py:47`） （対応: `9d74eaf`）
+- [x] [任意] 小文字の `# todo[WEB-009]: x` や `# XXX[WEB-009]: x` はエラーにならず、収集もされない（`render_requirement_tags({"a.py": b"# todo[R-1]: x"}, {"R-1"})` は空文字を返す）。綴りの揺れで課題がカタログから黙って消える。大文字小文字を区別せず開始を検出して書式違反にするか、規則に「大文字のみ」と明記する。（`myworkflow/generation/requirement_tags.py:11`） （対応: `9d74eaf`）
 
 ### レビュー指摘（2026-12-17）
 
