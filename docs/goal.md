@@ -35,10 +35,10 @@
 
 ### M1 要件の優先度とタグ
 
-- [ ] 要件の宣言に優先度（Must / Should / Could / Won't）を付けられ、生成文書で優先度ごとに一覧できる。
-- [ ] コード中の `TODO` / `FIXME` などのタグの書式ルールを定める（種別、担当や要件IDへの参照など）。
-- [ ] ルールに沿ったタグを収集して要件文書・カタログへ出力し、要件IDとの対応を表示できる。
-- [ ] 未定義の優先度や書式違反のタグは、検査が失敗するテストがある。
+- [x] 要件の宣言に優先度（Must / Should / Could / Won't）を付けられ、生成文書で優先度ごとに一覧できる。サンプルアプリ内だけでなく、ライブラリ（`myworkflow`）の公開機能として提供し、未定義の値は宣言の時点で拒否する。
+- [x] コード中の `TODO` / `FIXME` などのタグの書式ルールを定める（種別、担当や要件IDへの参照など）。
+- [x] ルールに沿ったタグを収集して要件文書・カタログへ出力し、要件IDとの対応を表示できる。
+- [x] 未定義の優先度や書式違反のタグは、検査が失敗するテストがある。
 
 ### M2 アプリ開発のカタログフレームワーク
 
@@ -86,8 +86,8 @@
 
 - [ ] 既存の注釈の外側に利用者定義のデコレータを重ねても、宣言・カタログ・生成文書が壊れない。引数キャプチャの例がサンプルとテストにある。
 - [ ] 公開APIが一箇所から import でき、サンプルが内部モジュールに依存しない。
-- [ ] README は概念・インストール・最短の実行例だけにする。
-- [ ] README のコード例を抽出して実行するテストがあり、新しい環境で通る。
+- [x] README は概念・インストール・最短の実行例だけにする。
+- [x] README のコード例を抽出して実行するテストがあり、新しい環境で通る。
 
 ## 合格・見直しの基準
 
@@ -105,6 +105,48 @@
 ## 残課題
 
 マイルストーン以外の細かい未完了事項。
+
+### レビュー指摘（2026-12-19）
+
+- [ ] [推奨] 公開した `render_requirement_tags` がディレクトリを再帰的に走査するようになったが、走査したファイルを字句解析できないときは `ContractError` にならず、ファイル名も出ない。配下に `s = """unterminated` だけの `a.py` を置いて `render_requirement_tags(Path(dir), {"R-1"})` を呼ぶと `TokenError ('EOF in multi-line string', (1, 5))` が送出され、どのファイルか分からない（実行して確認）。`docs/annotations.md:103` の「書式違反や未登録の ID は位置付きのエラーになります」とも合わない。これまでは import 済みの Web アプリ直下だけが対象だったため表に出なかったが、任意のディレクトリを受ける公開 API になったので、テンプレートや壊れたフィクスチャを含むディレクトリで踏む。字句解析の失敗（`tokenize.TokenError`・`SyntaxError`・`UnicodeDecodeError`）をファイル位置付きの `ContractError` に変換し、テストを足す。（`myworkflow/generation/requirement_tags.py:35-36`）
+- [ ] [任意] 型注釈は `Path | Mapping[str, bytes]` だが、文字列のパスを渡すと `AttributeError: 'str' object has no attribute 'items'` になる（実行して確認）。境界で `str` も `Path` として受けるか、`Mapping` でも `Path` でもない値を `ContractError` で拒否する。（`myworkflow/generation/requirement_tags.py:21-35`）
+
+### レビュー指摘（2026-12-18）
+
+- [x] [推奨] `TODO` / `FIXME` タグの書式検査は Web アプリ直下の `*.py` にしか掛からない。ライブラリ本体（`myworkflow/cli.py`）、`examples/apps/purchase`、`examples/apps/tickets` の Python ファイル末尾に `# TODO: no id` と `# FIXME[NOPE]: x` を足しても、`python -m pytest -q`（440 passed）も `python -m scripts.generate_docs --check` も通る（一時 worktree で実行して確認）。Web アプリのサブディレクトリも `glob("*.py")` のため対象外になる。収集対象の列挙はサンプル側にあり、ライブラリにはソースのマッピングを受け取る関数しかない。書式の規則もサンプルの README にしか書かれていない。今ある要件カタログは Web アプリだけなので壊れてはいないが、「コード中のタグの書式ルール」として扱うなら、対象ディレクトリを受け取って再帰的に収集する入口をライブラリ側に置くか、要件カタログを持たないコードのタグも拒否する検査を足す。（`examples/apps/myworkflow_web/documentation.py:60-64`、`examples/apps/myworkflow_web/README.md:19`） （対応: `9d74eaf`）
+- [x] [推奨] サンプルが `myworkflow.generation.requirement_tags` を直接 import している。同じファイルで `render_requirements` は公開 API の `myworkflow` から import しており、タグの収集だけが `__all__` に無い。`docs/review.md` の観点7（サンプルが内部モジュールに依存していないか）に当たる。公開 API へ出すか、サンプルから使わない形にする。（`examples/apps/myworkflow_web/documentation.py:7`、`myworkflow/__init__.py:47`） （対応: `9d74eaf`）
+- [x] [任意] 小文字の `# todo[WEB-009]: x` や `# XXX[WEB-009]: x` はエラーにならず、収集もされない（`render_requirement_tags({"a.py": b"# todo[R-1]: x"}, {"R-1"})` は空文字を返す）。綴りの揺れで課題がカタログから黙って消える。大文字小文字を区別せず開始を検出して書式違反にするか、規則に「大文字のみ」と明記する。（`myworkflow/generation/requirement_tags.py:11`） （対応: `9d74eaf`）
+
+### レビュー指摘（2026-12-17）
+
+- [x] [任意] README テストのコードフェンス検査が、行頭0〜3字下げのトップレベルのフェンスしか見ないため、リスト項目内（4字下げ）や引用内（`> `）のフェンスは言語が `bash` でも `sh` でも黙って無視される。README 末尾に `1. 追加手順` と4字下げの ```` ```bash ```` / `false` ブロックを足しても `tests/generation/test_readme.py` は 6 passed のまま（一時 worktree で実行して確認）。CommonMark（markdown-it-py）ではどちらもコードブロックとして描画される。今の README にはリストも引用も無いため壊れてはいないが、番号付きの手順として足すと検証から漏れる。Markdown パーサーでフェンスを抽出するか、トップレベル以外のフェンスも拒否する。（`tests/generation/test_readme.py:20-30`） （現状維持。判断は [.ai-run/decisions.tsv](../.ai-run/decisions.tsv)）
+
+### レビュー指摘（2026-12-16）
+
+- [x] [任意] README テストが言語指定 `sh` のコードブロックだけを抽出し、それ以外の言語のブロックを黙って無視する。README 末尾に ```` ```bash ```` で `false` だけのブロックを足しても `tests/generation/test_readme.py` は通る（一時 worktree で実行して確認）。今の README は `sh` だけなので壊れてはいないが、`bash`・`console`・`python` などで手順や例を足すと検査から漏れる。未対応の言語のコードブロックがあれば失敗させるか、対象言語を明示して検査する。（`tests/generation/test_readme.py:16`） （対応: `15c3f12`）
+
+### レビュー指摘（2026-12-14）
+
+- [x] [推奨] `render_requirements` の重複検査で、列見出しは `strip()` して比べるのに要求IDはそのまま比べるため、前後に空白がある同じIDがすり抜ける。`Requirement('R-1',…)`・`Requirement(' R-1',…)`・`Requirement('R-1\t',…)` を渡すとエラーにならず、Markdown上は同じ `R-1` の行が3行出る（実行して確認）。根本は `Requirement.__post_init__` が `id.strip()` の空判定だけで前後の空白を受け入れること。宣言の境界で前後空白のあるIDを拒否するか正規化し、レンダラーの比較と揃える。（`myworkflow/contracts/requirements.py:25-26`、`myworkflow/generation/requirements.py:26-31`） （対応: `3f27187`）
+- [x] [任意] 公開レンダラーが重複IDを拒否するようになったが、サンプルの `requirement_references` に同じ一意性検査が残っており二重になっている。参照の突き合わせに必要な部分だけ残すか判断する。（`examples/apps/myworkflow_web/documentation.py:19-22`） （現状維持。根拠は [.ai-run/decisions.tsv](../.ai-run/decisions.tsv)）
+
+### レビュー指摘（2026-12-13）
+
+- [x] [推奨] 公開APIになった `render_requirements` が固定IDの一意性を検査しない。同じ要求IDの `Requirement` を2件渡すと同じ行が2回出力され、エラーにならない（`render_requirements([r, r])` で確認）。一意性の検査はサンプルの `requirement_references` にしかなく、他のアプリは自前で書く必要がある。また `columns` に固定列と同じ名前（例：`要求ID`）を渡すと見出しが重複した表が黙って出る。宣言の集合を受け取る段階で重複IDと列名の衝突を `ContractError` で拒否する。（`myworkflow/generation/requirements.py:15-30`、`examples/apps/myworkflow_web/documentation.py:19-22`） （対応: `1f1868b`）
+
+### レビュー指摘（2026-12-12）
+
+- [x] [必須] M1の「生成文書で優先度ごとに一覧できる」がサンプル内でしか成り立っていない。ライブラリが提供するのは `Requirement`・`RequirementPriority`・`group_requirements_by_priority` だけで、優先度別の一覧を文書へ出力する処理はサンプルの `render_requirement_catalog` にしかない。`myworkflow` 配下に `Requirement` を描画する処理はなく、ライブラリの文書生成（`document_program`）も優先度を出力しない。他のアプリは描画を自前で書く必要があるため、M1の1項目目のチェックを外した。（`examples/apps/myworkflow_web/documentation.py:55`、`myworkflow/contracts/requirements.py`） （対応: `c4c334a`）
+- [x] [推奨] 区分ラベルの網羅検査（旧 `spec.scope not in SCOPE_LABELS`）が削除された。`Scope` にラベルの無い値を足すと、生成時に `ContractError` ではなく `KeyError: <Scope.SUPPORT: 'support'>` で落ちる（ラベルを1件消して実行して確認）。これを検出するテストも無い。ラベルを列挙型側に持たせるか、宣言時に検査する。（`examples/apps/myworkflow_web/documentation.py:9`、`:69`） （対応: `c4c334a`）
+- [x] [推奨] サンプルの `requirements.py` が新たに内部モジュール `myworkflow.contracts.errors` から `ContractError` を import している。`ContractError` は `myworkflow` から公開されていないため、ライブラリの拡張型（`Requirement` の派生）を書くサンプルが内部に依存する。M6の「サンプルが内部モジュールに依存しない」に反する方向。（`examples/apps/myworkflow_web/requirements.py:7`） （対応: `c4c334a`）
+
+### レビュー指摘（2026-12-11）
+
+- [x] 優先度を `StrEnum` にし、要件の宣言時に検査する。テストは内部の `__myworkflow__` に依存せず、公開の宣言APIで拒否を確かめる。 （対応: `db5af32`）
+- [x] Webアプリ例の区分（core/support）の値が `Literal` と `SCOPE_LABELS` に重複しているのを一か所にまとめる。 （対応: `db5af32`）
+- [x] README から消えた開発環境の手順を docs の1ファイルへ移し、`README.md#開発環境の構築` への3つのリンク（temporal.md、acceptance-evaluation.md、generated-documents.md）を付け替える。 （対応: `3f27187`）
+- [x] README の旧「コンセプト」にあった用語表を README か architecture.md に残す（product-comparison.md が参照している）。 （対応: `3f27187`）
+- [x] README テストで、インストール手順を含むすべての sh ブロックを検査する。 （対応: `d4d7076`）
 
 ### AIによる要件変更
 

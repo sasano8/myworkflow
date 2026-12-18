@@ -6,7 +6,7 @@
 
 ## 実行
 
-[開発環境](../README.md#開発環境の構築)を準備して実行します。
+[開発環境](development-setup.md)を準備して実行します。
 
 ```sh
 python -m examples.apps.purchase.acceptance docs --check

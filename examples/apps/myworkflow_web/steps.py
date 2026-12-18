@@ -105,6 +105,7 @@ def prepare_environment(ctx: Context) -> None:
     },
 )
 def apply_requirements(ctx: Context) -> None:
+    # TODO[WEB-009]: 対話で得た要件をコードへの変更案に変換する。
     raise NotImplementedError("Requirements outline only")
 
 

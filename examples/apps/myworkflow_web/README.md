@@ -15,3 +15,5 @@
 [要求カタログ](docs/requirement-catalog.md)・[ワークフロー一覧](docs/workflows.md)・[業務要件](docs/requirements.md)・[画面一覧](docs/screens.md)は、コードから生成する。変更は注釈付きコードへ反映し、`python -m scripts.generate_docs`で再生成する。要件をMarkdownへ二重転記しない。
 
 未決の実装方式・提案・受入条件の候補は[検討メモ](design-notes.md)に残す。承認された内容はコード宣言へ取り込み、実装保証や受入テストの合格と区別する。
+
+[要件タグの書式](../../../docs/annotations.md#要件タグ)に沿ったコメントを、このディレクトリ配下の Python ファイルから収集し、要求カタログに出力します。

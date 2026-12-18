@@ -95,3 +95,9 @@ class Requested:
 ```
 
 受付番号の値の型は[value_objects.py](../examples/apps/tickets/value_objects.py)の`TicketNumber`で定義します。`@value_object(...)`をPydanticモデルに付け、`@artifact(..., value_object=TicketNumber)`で利用箇所と型を結びます。値の型と、処理内の入出力物は別の宣言です。
+
+## 要件タグ
+
+`# TODO[WEB-009]: 作業内容` と `# FIXME[WEB-009]: 修正内容` を Python のコメントに書けます。種別は大文字の `TODO` または `FIXME` です。ID は同じカタログに登録されている要件を参照し、空白や角括弧を含められません。説明は空にできません。
+
+`myworkflow.render_requirement_tags` は指定したディレクトリ配下の Python ファイルを再帰的に検査し、種別・要件 ID・説明・ソース位置を Markdown の表に出力します。書式違反や未登録の ID は位置付きのエラーになります。
