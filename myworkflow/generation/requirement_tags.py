@@ -2,20 +2,30 @@
 
 from collections.abc import Collection, Mapping
 from io import BytesIO
+from pathlib import Path
 import re
 import tokenize
 
 from myworkflow._internal.markdown import escape
 from myworkflow.contracts.errors import ContractError
 
-_TAG_START = re.compile(r"^#\s*(TODO|FIXME)\b")
+_TAG_START = re.compile(r"^#\s*(TODO|FIXME)\b", re.IGNORECASE)
 _TAG = re.compile(r"^#\s*(TODO|FIXME)\[([^\s\[\]]+)\]:[ \t]+(\S.*)$")
 
 
 def render_requirement_tags(
-    sources: Mapping[str, bytes], requirement_ids: Collection[str]
+    sources: Path | Mapping[str, bytes], requirement_ids: Collection[str]
 ) -> str:
-    """Render comments of the form TODO[ID]: description or FIXME[ID]: description."""
+    """Render requirement tags from a Python source tree or named source bytes."""
+    if isinstance(sources, Path):
+        root = sources
+        if not root.is_dir():
+            raise ContractError(f"{root}: expected a Python source directory")
+        sources = {
+            path.relative_to(root).as_posix(): path.read_bytes()
+            for path in root.rglob("*.py")
+            if path.is_file()
+        }
     lines = [
         "## コード上の課題タグ",
         "",

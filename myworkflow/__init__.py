@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from myworkflow.generation.requirement_tags import render_requirement_tags
     from myworkflow.generation.requirements import render_requirements
     from myworkflow.syntax import (
         step,
@@ -63,6 +64,7 @@ __all__ = [
     "RequirementPriority",
     "group_requirements_by_priority",
     "render_requirements",
+    "render_requirement_tags",
     "ContractError",
     "annotate",
     "declaration",
@@ -97,6 +99,11 @@ def render(catalog: ContractCatalog) -> str:
 
 
 def __getattr__(name):
+    if name == "render_requirement_tags":
+        from myworkflow.generation.requirement_tags import render_requirement_tags
+
+        globals()[name] = render_requirement_tags
+        return render_requirement_tags
     if name == "render_requirements":
         from myworkflow.generation.requirements import render_requirements
 
