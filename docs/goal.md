@@ -106,6 +106,11 @@
 
 マイルストーン以外の細かい未完了事項。
 
+### レビュー指摘（2026-12-19）
+
+- [ ] [推奨] 公開した `render_requirement_tags` がディレクトリを再帰的に走査するようになったが、走査したファイルを字句解析できないときは `ContractError` にならず、ファイル名も出ない。配下に `s = """unterminated` だけの `a.py` を置いて `render_requirement_tags(Path(dir), {"R-1"})` を呼ぶと `TokenError ('EOF in multi-line string', (1, 5))` が送出され、どのファイルか分からない（実行して確認）。`docs/annotations.md:103` の「書式違反や未登録の ID は位置付きのエラーになります」とも合わない。これまでは import 済みの Web アプリ直下だけが対象だったため表に出なかったが、任意のディレクトリを受ける公開 API になったので、テンプレートや壊れたフィクスチャを含むディレクトリで踏む。字句解析の失敗（`tokenize.TokenError`・`SyntaxError`・`UnicodeDecodeError`）をファイル位置付きの `ContractError` に変換し、テストを足す。（`myworkflow/generation/requirement_tags.py:35-36`）
+- [ ] [任意] 型注釈は `Path | Mapping[str, bytes]` だが、文字列のパスを渡すと `AttributeError: 'str' object has no attribute 'items'` になる（実行して確認）。境界で `str` も `Path` として受けるか、`Mapping` でも `Path` でもない値を `ContractError` で拒否する。（`myworkflow/generation/requirement_tags.py:21-35`）
+
 ### レビュー指摘（2026-12-18）
 
 - [x] [推奨] `TODO` / `FIXME` タグの書式検査は Web アプリ直下の `*.py` にしか掛からない。ライブラリ本体（`myworkflow/cli.py`）、`examples/apps/purchase`、`examples/apps/tickets` の Python ファイル末尾に `# TODO: no id` と `# FIXME[NOPE]: x` を足しても、`python -m pytest -q`（440 passed）も `python -m scripts.generate_docs --check` も通る（一時 worktree で実行して確認）。Web アプリのサブディレクトリも `glob("*.py")` のため対象外になる。収集対象の列挙はサンプル側にあり、ライブラリにはソースのマッピングを受け取る関数しかない。書式の規則もサンプルの README にしか書かれていない。今ある要件カタログは Web アプリだけなので壊れてはいないが、「コード中のタグの書式ルール」として扱うなら、対象ディレクトリを受け取って再帰的に収集する入口をライブラリ側に置くか、要件カタログを持たないコードのタグも拒否する検査を足す。（`examples/apps/myworkflow_web/documentation.py:60-64`、`examples/apps/myworkflow_web/README.md:19`） （対応: `9d74eaf`）
